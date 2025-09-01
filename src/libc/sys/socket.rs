@@ -162,7 +162,7 @@ fn socket(env: &mut Environment, domain: i32, type_: i32, protocol: i32) -> File
     assert_eq!(domain, AF_INET);
     assert!(type_ == SOCK_STREAM || type_ == SOCK_DGRAM);
     assert!(protocol == IPPROTO_TCP || protocol == IPPROTO_UDP || protocol == 0);
-
+    
     let fd = find_or_create_socket(env);
     assert!(!State::get(env).sockets.contains_key(&fd));
     let host_object = SocketHostObject {
@@ -294,11 +294,11 @@ fn setsockopt(
 
     let type_ = State::get(env).sockets.get(&socket).unwrap().type_;
     assert!(type_ == SOCK_STREAM || type_ == SOCK_DGRAM);
-
+    
     assert_eq!(level, SOL_SOCKET);
     // TODO: SO_REUSEADDR is not supported in std::net (and not so portable)
     assert!(option_name == SO_REUSEADDR || option_name == SO_BROADCAST);
-
+    
     assert_eq!(option_len, guest_size_of::<i32>());
     let tmp: ConstPtr<i32> = option_value.cast();
     assert_eq!(env.mem.read(tmp), 1);

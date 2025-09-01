@@ -474,7 +474,7 @@ impl GLES1OnGL2 {
             let buffer = &mut self.fixed_point_translation_buffers[i];
             buffer.clear();
             buffer.resize(((first + count) * size).try_into().unwrap(), 0.0);
-
+            
             {
                 assert!(first >= 0 && count >= 0 && size >= 0 && stride >= 0);
                 let first = first as usize;
@@ -799,7 +799,7 @@ impl GLES for GLES1OnGL2 {
         let mut max_planes = 0;
         gl21::GetIntegerv(gl21::MAX_CLIP_PLANES, &mut max_planes);
         assert!(gl21::CLIP_PLANE0 <= plane && plane < (gl21::CLIP_PLANE0 + max_planes as u32));
-
+        
         let mut equation_double: [GLdouble; 4] = [0.0; 4];
         #[allow(clippy::needless_range_loop)]
         for i in 0..4 {
@@ -811,7 +811,7 @@ impl GLES for GLES1OnGL2 {
         let mut max_planes = 0;
         gl21::GetIntegerv(gl21::MAX_CLIP_PLANES, &mut max_planes);
         assert!(gl21::CLIP_PLANE0 <= plane && plane < (gl21::CLIP_PLANE0 + max_planes as u32));
-
+        
         let mut equation_double: [GLdouble; 4] = [0.0; 4];
         #[allow(clippy::needless_range_loop)]
         for i in 0..4 {
@@ -1160,8 +1160,7 @@ impl GLES for GLES1OnGL2 {
             self.pointer_is_fixed_point[2] = true;
             gl21::TexCoordPointer(size, gl21::FLOAT, stride, pointer)
         } else {
-            // TODO: byte
-            assert!(type_ == gl21::SHORT || type_ == gl21::FLOAT);
+            assert!(type_ == gl21::BYTE || type_ == gl21::SHORT || type_ == gl21::FLOAT);
             self.fixed_point_texture_units.remove(&active_texture);
             if self.fixed_point_texture_units.is_empty() {
                 self.pointer_is_fixed_point[2] = false;
@@ -1182,13 +1181,12 @@ impl GLES for GLES1OnGL2 {
             self.pointer_is_fixed_point[3] = true;
             gl21::VertexPointer(size, gl21::FLOAT, stride, pointer)
         } else {
-            // TODO: byte
-            assert!(type_ == gl21::SHORT || type_ == gl21::FLOAT);
+            assert!(type_ == gl21::BYTE || type_ == gl21::SHORT || type_ == gl21::FLOAT);
             self.pointer_is_fixed_point[3] = false;
             gl21::VertexPointer(size, type_, stride, pointer)
         }
     }
-
+    
     // Drawing
     unsafe fn DrawArrays(&mut self, mode: GLenum, first: GLint, count: GLsizei) {
         assert!([
@@ -1203,9 +1201,9 @@ impl GLES for GLES1OnGL2 {
         .contains(&mode));
 
         let fixed_point_arrays_state_backup = self.translate_fixed_point_arrays(first, count);
-
+        
         gl21::DrawArrays(mode, first, count);
-
+        
         self.restore_fixed_point_arrays(fixed_point_arrays_state_backup);
     }
     unsafe fn DrawElements(
@@ -1226,7 +1224,7 @@ impl GLES for GLES1OnGL2 {
         ]
         .contains(&mode));
         assert!(type_ == gl21::UNSIGNED_BYTE || type_ == gl21::UNSIGNED_SHORT);
-
+        
         let fixed_point_arrays_state_backup = if self
             .pointer_is_fixed_point
             .iter()
@@ -1538,7 +1536,7 @@ impl GLES for GLES1OnGL2 {
                 false => 256,
             };
             let palette_size = palette_entry_size * palette_entry_count;
-
+            
             let index_count = width as usize * height as usize;
             let (index_word_size, index_word_count) = match index_is_nibble {
                 true => (1, index_count.div_ceil(2)),
@@ -1550,7 +1548,7 @@ impl GLES for GLES1OnGL2 {
             assert!(level == 0);
             assert_eq!(data.len(), palette_size + indices_size);
             let (palette, indices) = data.split_at(palette_size);
-
+            
             let mut decoded = Vec::<u8>::with_capacity(palette_entry_size * index_count);
             for i in 0..index_count {
                 let index = if index_is_nibble {
@@ -1882,7 +1880,7 @@ impl GLES for GLES1OnGL2 {
     unsafe fn Translatex(&mut self, x: GLfixed, y: GLfixed, z: GLfixed) {
         gl21::Translatef(fixed_to_float(x), fixed_to_float(y), fixed_to_float(z));
     }
-
+    
     // OES_framebuffer_object -> EXT_framebuffer_object
     unsafe fn GenFramebuffersOES(&mut self, n: GLsizei, framebuffers: *mut GLuint) {
         gl21::GenFramebuffersEXT(n, framebuffers)
